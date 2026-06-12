@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Fake News Pro</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+    color: white;
+    text-align: center;
+}
+
+header {
+    background: black;
+    padding: 15px;
+    font-size: 28px;
+}
+
+.container {
+    margin-top: 30px;
+}
+
+button, select, input {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 5px;
+    border: none;
+}
+
+button {
+    background: crimson;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.card {
+    margin: 20px auto;
+    width: 60%;
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.headline {
+    font-size: 22px;
+    min-height: 50px;
+}
+
+.small {
+    font-size: 14px;
+    color: #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<header>📰 FAKE NEWS PRO</header>
+
+<div class="container">
+
+<!-- CATEGORY -->
+<select id="category">
+<option value="all">All</option>
+<option value="bollywood">Bollywood</option>
+<option value="cricket">Cricket</option>
+<option value="politics">Politics</option>
+</select>
+
+<button onclick="getHeadline()">Generate</button>
+<button onclick="copyHeadline()">Copy</button>
+<button onclick="saveHeadline()">❤️ Save</button>
+<button onclick="speakHeadline()">🔊 Speak</button>
+<button onclick="toggleTheme()">🌙 Theme</button>
+
+<!-- CUSTOM -->
+<div>
+<input id="customText" placeholder="Write your own headline..." />
+<button onclick="customHeadline()">Create Custom</button>
+</div>
+
+<!-- CARD -->
+<div class="card">
+<div id="headline" class="headline">Click Generate</div>
+<div id="categoryLabel" class="small"></div>
+</div>
+
+<!-- TRENDING -->
+<div class="card">
+<h3>🔥 Trending Category</h3>
+<div id="trending"></div>
+</div>
+
+</div>
+
+<script>
+
+let currentHeadline = "";
+
+// 🔥 Generate headline
+function getHeadline() {
+    let category = document.getElementById("category").value;
+
+    fetch(`http://127.0.0.1:5000/headline?category=${category}`)
+    .then(res => res.json())
+    .then(data => {
+        currentHeadline = data.headline;
+        document.getElementById("headline").innerText = currentHeadline;
+        document.getElementById("categoryLabel").innerText = data.category;
+
+        loadTrending();
+    });
+}
+
+// 📋 Copy
+function copyHeadline() {
+    navigator.clipboard.writeText(currentHeadline);
+    alert("Copied!");
+}
+
+// ❤️ Save
+function saveHeadline() {
+    let saved = JSON.parse(localStorage.getItem("saved")) || [];
+    saved.push(currentHeadline);
+    localStorage.setItem("saved", JSON.stringify(saved));
+    alert("Saved!");
+}
+
+// 🔊 Speak
+function speakHeadline() {
+    let speech = new SpeechSynthesisUtterance(currentHeadline);
+    speechSynthesis.speak(speech);
+}
+
+// 🌙 Theme toggle
+function toggleTheme() {
+    document.body.style.background = document.body.style.background == "black" 
+        ? "linear-gradient(135deg, #1f1c2c, #928dab)"
+        : "black";
+}
+
+// ✍️ Custom headline
+function customHeadline() {
+    let text = document.getElementById("customText").value;
+    currentHeadline = "BREAKING NEWS: " + text;
+    document.getElementById("headline").innerText = currentHeadline;
+}
+
+// 📊 Trending
+function loadTrending() {
+    fetch("http://127.0.0.1:5000/trending")
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("trending").innerText = data.trending.toUpperCase();
+    });
+}
+
+</script>
+
+</body>
+</html>
